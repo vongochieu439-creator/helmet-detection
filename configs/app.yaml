@@ -1,0 +1,31 @@
+model:
+  path: models/raw/helmet.pt
+  confidence: 0.35
+  iou: 0.45
+  imgsz: 640
+
+video:
+  source: 0
+  window_name: 头盔检测
+  width: 1280
+  height: 720
+  mirror: false
+
+rules:
+  min_confidence: 0.35
+  cooldown_seconds: 5
+  enable_person_checks: false
+  require_helmet: true
+  require_vest: false
+  person_classes: []
+  helmet_classes:
+    - helmet
+  no_helmet_classes:
+    - no_helmet
+  vest_classes: []
+  no_vest_classes: []
+
+output:
+  captures_dir: data/captures
+  events_log: data/logs/events.jsonl
+  save_captures: true

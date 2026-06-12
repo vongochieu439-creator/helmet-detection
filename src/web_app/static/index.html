@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>头盔检测</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">H</div>
+          <div>
+            <h1>头盔检测</h1>
+            <p id="modelStatus">模型加载中</p>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="功能切换">
+          <button class="tab active" data-view="realtime">实时检测</button>
+          <button class="tab" data-view="image">图片识别</button>
+          <button class="tab" data-view="video">视频识别</button>
+          <button class="tab" data-view="records">识别记录</button>
+        </nav>
+      </aside>
+
+      <section class="workspace">
+        <section class="view active" id="view-realtime">
+          <div class="toolbar">
+            <div>
+              <h2>实时检测</h2>
+              <p class="status-line" id="realtimeStatus">摄像头未启动</p>
+            </div>
+            <div class="actions">
+              <button id="startCameraBtn">打开摄像头</button>
+              <button id="stopCameraBtn" class="secondary">停止</button>
+            </div>
+          </div>
+          <div class="camera-layout">
+            <div class="video-stage" id="cameraStage">
+              <video id="cameraVideo" autoplay muted playsinline></video>
+              <canvas id="overlayCanvas"></canvas>
+              <canvas id="captureCanvas" hidden></canvas>
+              <div class="stage-empty" id="realtimeEmpty">
+                <div class="empty-icon">⌾</div>
+                <h3>摄像头未开启</h3>
+                <p>点击右上角打开摄像头开始实时检测</p>
+                <div class="hint-row">
+                  <span class="hint-chip">实时识别 helmet / no_helmet</span>
+                  <span class="hint-chip">结果仅用于本地检测</span>
+                </div>
+              </div>
+            </div>
+            <aside class="inspection-panel">
+              <div class="signal" id="helmetSignal">等待摄像头</div>
+              <dl>
+                <div>
+                  <dt>检测耗时</dt>
+                  <dd id="latencyValue">-</dd>
+                </div>
+                <div>
+                  <dt>检测目标</dt>
+                  <dd id="detectionCount">-</dd>
+                </div>
+                <div>
+                  <dt>最近类别</dt>
+                  <dd id="lastClasses">-</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-image">
+          <div class="toolbar">
+            <div>
+              <h2>图片识别</h2>
+              <p class="status-line" id="imageStatus">等待上传图片</p>
+            </div>
+            <div class="actions">
+              <input id="imageInput" type="file" accept="image/*" />
+              <button id="detectImageBtn">开始识别</button>
+            </div>
+          </div>
+          <div class="media-grid">
+            <figure class="media-card" id="imagePreviewCard">
+              <figcaption>原图</figcaption>
+              <div class="media-placeholder">
+                <div class="empty-icon">▧</div>
+                <h3>等待图片</h3>
+                <p>选择一张现场图片后会在这里预览</p>
+                <span class="hint-chip">支持 jpg / png / jpeg</span>
+              </div>
+              <img id="imagePreview" alt="" />
+            </figure>
+            <figure class="media-card" id="imageResultCard">
+              <figcaption>识别结果</figcaption>
+              <div class="media-placeholder">
+                <div class="empty-icon">□</div>
+                <h3>尚未识别</h3>
+                <p>识别完成后会保存并展示带检测框的结果图</p>
+                <span class="hint-chip">no_helmet 会标红</span>
+              </div>
+              <img id="imageResult" alt="" />
+            </figure>
+          </div>
+          <div class="result-strip" id="imageSummary">
+            <span class="pill">等待上传图片</span>
+            <span class="pill">结果将保存到 data/results/images</span>
+          </div>
+        </section>
+
+        <section class="view" id="view-video">
+          <div class="toolbar">
+            <div>
+              <h2>视频识别</h2>
+              <p class="status-line" id="videoStatus">等待上传视频</p>
+            </div>
+            <div class="actions">
+              <input id="videoInput" type="file" accept="video/*" />
+              <button id="detectVideoBtn">开始识别</button>
+            </div>
+          </div>
+          <div class="media-grid">
+            <figure class="media-card" id="videoPreviewCard">
+              <figcaption>原视频</figcaption>
+              <div class="media-placeholder">
+                <div class="empty-icon">▷</div>
+                <h3>等待视频</h3>
+                <p>选择一段本地视频后会在这里预览</p>
+                <span class="hint-chip">适合离线批量检测</span>
+              </div>
+              <video id="videoPreview" controls></video>
+            </figure>
+            <figure class="media-card" id="videoResultCard">
+              <figcaption>识别结果</figcaption>
+              <div class="media-placeholder">
+                <div class="empty-icon">▣</div>
+                <h3>尚未处理</h3>
+                <p>处理完成后会展示带检测框的结果视频</p>
+                <span class="hint-chip">同时生成检测日志</span>
+              </div>
+              <video id="videoResult" controls></video>
+            </figure>
+          </div>
+          <div class="result-strip" id="videoSummary">
+            <span class="pill">等待上传视频</span>
+            <span class="pill">结果将保存到 data/results/videos</span>
+          </div>
+        </section>
+
+        <section class="view" id="view-records">
+          <div class="toolbar">
+            <div>
+              <h2>识别记录</h2>
+              <p class="status-line" id="recordsStatus">最近 50 条</p>
+            </div>
+            <div class="actions">
+              <button id="refreshRecordsBtn">刷新</button>
+            </div>
+          </div>
+          <div class="records" id="recordsList">
+            <div class="records-empty">
+              <div class="empty-icon">≡</div>
+              <h3>暂无识别记录</h3>
+              <p>完成图片或视频识别后，任务结果会出现在这里</p>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
