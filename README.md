@@ -223,21 +223,5 @@ python -m unittest discover -s tests
 python -m compileall src scripts tests
 ```
 
-## 注意事项
 
-- `models/raw/*.pt` 默认不会提交到 GitHub，避免上传大模型文件。
-- `data/uploads/` 和 `data/results/` 默认不会提交到 GitHub，避免上传用户数据和识别结果。
-- 浏览器摄像头需要在 `http://127.0.0.1:8000` 或可信环境下使用。
-- 如果电脑摄像头识别效果和无人机部署效果不同，通常是视角、距离、光照和数据分布差异导致，需要补充电脑摄像头场景样本再训练。
-
-## 推荐仓库名
-
-```text
-helmet-detection
-```
-
-或者：
-
-```text
-yolo-helmet-detection
 ```
